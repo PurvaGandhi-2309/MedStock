@@ -1,10 +1,11 @@
+// 
+
 import axios from "axios";
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
 });
 
-// Add the token to every request
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem("token");
     if (token) {
@@ -13,11 +14,15 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-// If the token is expired or wrong, go back to login
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response && error.response.status === 401 && localStorage.getItem("token")) {
+        if (
+            error.response &&
+            error.response.status === 401 &&
+            localStorage.getItem("token") &&
+            window.location.pathname !== "/login"
+        ) {
             localStorage.removeItem("token");
             window.location.href = "/login";
         }
